@@ -449,3 +449,45 @@ h1 { font-size: clamp(36px, 7.4vmin, 72px); margin: 0; font-weight: 400; color: 
 .report-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #eef2f5; border-radius: 14px; padding: 10px; touch-action: pan-y; }
 .report-scroll img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.15); -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
 .report-tip { margin: 0; text-align: center; font-size: clamp(14px, 2.2vmin, 19px); color: var(--muted); }
+
+/* 첫 화면 */
+.title-screen { position: fixed; inset: 0; z-index: 22; overflow: hidden; background: #6cbf4a; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--safe-t) + clamp(40px, 8vmin, 90px)) var(--gap) calc(var(--safe-b) + clamp(28px, 6vmin, 70px)); }
+.title-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; image-rendering: pixelated; animation: titlePan 26s ease-in-out infinite alternate; }
+@keyframes titlePan { from { transform: scale(1.06) translateX(-1.5%); } to { transform: scale(1.06) translateX(1.5%); } }
+@media (prefers-reduced-motion: reduce) { .title-bg { animation: none; } }
+.title-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,40,30,.35), rgba(0,0,0,0) 35%, rgba(0,0,0,0) 65%, rgba(20,40,30,.45)); pointer-events: none; }
+.title-sign {
+  position: relative;
+  background: #fff8e6;
+  border: 6px solid #2b2230;
+  border-radius: 22px;
+  box-shadow: 0 10px 0 #2b2230, 0 20px 40px rgba(0,0,0,.3);
+  padding: clamp(14px, 2.6vmin, 26px) clamp(24px, 5vmin, 56px) clamp(16px, 3vmin, 30px);
+  text-align: center;
+  max-width: calc(100vw - 32px);
+  animation: popIn .5s cubic-bezier(.3,1.4,.5,1);
+}
+.title-sign::before, .title-sign::after { content: ""; position: absolute; top: 100%; width: 12px; height: 9999px; max-height: 40vh; background: #8a5530; border: 4px solid #2b2230; border-top: 0; z-index: -1; }
+.title-sign::before { left: 18%; } .title-sign::after { right: 18%; }
+.title-small { font-size: clamp(14px, 2.4vmin, 22px); color: var(--muted); }
+.title-big { margin: 4px 0 2px; font-size: clamp(42px, 9.5vmin, 96px); line-height: 1.05; color: var(--primary-dark); text-shadow: 0 4px 0 #bfe3c9; word-break: keep-all; }
+.title-big span { color: #ef7d22; text-shadow: 0 4px 0 #f8d7b6; }
+.title-icons { font-size: clamp(24px, 4.4vmin, 40px); letter-spacing: .3em; }
+.title-btns { position: relative; display: flex; gap: clamp(14px, 3vmin, 32px); flex-wrap: wrap; justify-content: center; }
+.title-btn { min-width: clamp(200px, 30vmin, 300px); min-height: clamp(66px, 10vmin, 92px); font-size: clamp(22px, 3.8vmin, 34px); border: 5px solid #2b2230; box-shadow: 0 7px 0 #2b2230; }
+.title-btn.primary { border-color: #2b2230; box-shadow: 0 7px 0 #2b2230; }
+.title-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #2b2230; }
+.title-screen .home-top { z-index: 1; }
+
+/* 사용 방법 */
+#guide { z-index: 26; }
+.guide-panel { width: min(100%, 860px); display: flex; flex-direction: column; gap: clamp(10px, 2vmin, 16px); }
+.guide-title { font-size: clamp(28px, 4.6vmin, 42px); color: var(--primary-dark); text-align: center; }
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.guide-steps li { display: flex; gap: 12px; align-items: flex-start; background: #f6f8fa; border: 3px solid #e3e8ee; border-radius: 18px; padding: 12px 14px; font-size: clamp(16px, 2.5vmin, 21px); line-height: 1.5; }
+.guide-steps .gi { font-size: clamp(30px, 5vmin, 44px); line-height: 1; flex: none; }
+.tag { display: inline-block; color: #fff; border-radius: 99px; padding: 0 8px; font-size: .85em; }
+.tag.dev { background: var(--dev); } .tag.care { background: var(--care); }
+.guide-tip { margin: 0; text-align: center; color: var(--muted); font-size: clamp(14px, 2.2vmin, 18px); }
+@media (orientation: portrait) { .guide-steps { grid-template-columns: 1fr; } }
+.link-btn { color: var(--muted); font-size: clamp(15px, 2.3vmin, 19px); padding: 8px 14px; text-decoration: underline; }
