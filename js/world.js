@@ -901,7 +901,9 @@
     },
     reset() { fx.dust = []; fx.flash = []; statKey = ""; },
     // 보고서용: 마을 전체(BW×BH)를 k배로 키운 그림 + 주민 말풍선
-    snapshot(k = 3) {
+    snapshot(k = 3, opt = {}) {
+      const realGet = getSt;
+      if (opt.state) { getSt = () => opt.state; statKey = ""; }
       if (keyOf() !== statKey) buildStatic();
       const small = document.createElement("canvas"); small.width = BW; small.height = BH;
       const sc = small.getContext("2d"); sc.imageSmoothingEnabled = false;
@@ -912,7 +914,7 @@
       const bc = big.getContext("2d"); bc.imageSmoothingEnabled = false;
       bc.drawImage(small, 0, 0, BW * k, BH * k);
       bc.font = `${7 * k}px Jua, sans-serif`; bc.textBaseline = "middle"; bc.textAlign = "center";
-      for (const b of bubbleList()) {
+      for (const b of opt.bubbles === false ? [] : bubbleList()) {
         const tw = bc.measureText(b.text).width, bw = tw + 8 * k, bh = 11 * k;
         const x = b.x * k, y = (b.y - 6) * k - bh;
         bc.fillStyle = "#2b2230"; bc.beginPath(); bc.roundRect(x - bw / 2 - k, y - k, bw + 2 * k, bh + 2 * k, 3 * k); bc.fill();
@@ -920,6 +922,7 @@
         bc.fillStyle = b.tone === "bad" ? "#ffecea" : "#ffffff"; bc.beginPath(); bc.roundRect(x - bw / 2, y, bw, bh, 2.5 * k); bc.fill();
         bc.fillStyle = "#1f2a37"; bc.fillText(b.text, x, y + bh / 2 + k * 0.5);
       }
+      if (opt.state) { getSt = realGet; statKey = ""; }
       return big;
     },
   };

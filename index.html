@@ -40,8 +40,47 @@
     </nav>
   </div>
 
-  <!-- 시작 화면 -->
-  <section class="overlay start" id="screen-home">
+  <!-- 첫 화면 -->
+  <section class="title-screen" id="screen-title">
+    <img class="title-bg" id="title-bg" alt="" aria-hidden="true" />
+    <div class="title-shade"></div>
+    <div class="home-top">
+      <button class="icon-btn" id="btn-sound3" aria-label="소리 켜기/끄기">🔊</button>
+      <button class="icon-btn" id="btn-full2" aria-label="전체 화면">⛶</button>
+    </div>
+    <div class="title-sign">
+      <div class="title-small">4학년 사회 · 환경의 이용과 개발에 따른 영향</div>
+      <h1 class="title-big">우리 마을 <span>10년 계획</span></h1>
+      <div class="title-icons">⛰️ 🌾 🌊</div>
+    </div>
+    <div class="title-btns">
+      <button class="big-btn title-btn" id="btn-guide">📖 사용 방법</button>
+      <button class="big-btn primary title-btn" id="btn-enter">🚪 입장하기</button>
+    </div>
+  </section>
+
+  <!-- 사용 방법 -->
+  <section class="overlay dim" id="guide" hidden>
+    <div class="panel guide-panel">
+      <div class="guide-title">📖 사용 방법</div>
+      <ol class="guide-steps">
+        <li><span class="gi">🏛️</span><div><b>나는 마을의 군수!</b><br>산·들·바다가 있는 마을에서 <b>10년</b> 동안 해마다 <b>한 가지</b>씩 결정해요.</div></li>
+        <li><span class="gi">🃏</span><div><b>지역과 카드 고르기</b><br>아래에서 ⛰️ 산 · 🌾 들 · 🌊 바다를 누르고 카드를 골라요. <span class="tag dev">개발</span> 카드와 <span class="tag care">환경 지키기</span> 카드가 있어요.</div></li>
+        <li><span class="gi">🙋</span><div><b>주민 의견 듣기</b><br>🙋 좋은 점과 🙅 걱정되는 점을 읽고 <b>✅ 결정!</b>을 눌러요.</div></li>
+        <li><span class="gi">📊</span><div><b>점수와 마을 그림 보기</b><br>💰 지역 경제 · 😊 생활 편리 · 🌳 자연환경 점수가 바뀌고, 마을 모습도 달라져요.</div></li>
+        <li><span class="gi">📰</span><div><b>마을 신문 읽기</b><br>그 결정 때문에 마을에 생긴 일과 "왜 그럴까?"를 읽어요.</div></li>
+        <li><span class="gi">⭐</span><div><b>조화로운 마을 만들기</b><br>10년 뒤 세 점수가 모두 <b>60점 이상</b>이면 ⭐⭐⭐! 마무리 문제를 풀고 📄 보고서를 받아요.</div></li>
+      </ol>
+      <p class="guide-tip">🔒 잠긴 카드는 먼저 필요한 것이 있어야 해요. · 🏠 버튼은 두 번 누르면 처음으로 가요.</p>
+      <div class="result-btns">
+        <button class="big-btn" id="btn-guide-close">닫기</button>
+        <button class="big-btn primary" id="btn-enter2">🚪 입장하기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 이름 쓰기 -->
+  <section class="overlay start" id="screen-home" hidden>
     <div class="home-top">
       <button class="icon-btn" id="btn-sound" aria-label="소리 켜기/끄기">🔊</button>
       <button class="icon-btn" id="btn-full" aria-label="전체 화면">⛶</button>
@@ -60,6 +99,7 @@
       </label>
       <button class="big-btn primary" id="btn-start">🏛️ 군수 시작!</button>
       <p class="best" id="best-score"></p>
+      <button class="link-btn" id="btn-back-title">← 처음 화면으로</button>
     </div>
   </section>
 

@@ -28,14 +28,16 @@
     no: () => { tone(262, 0, 0.25, "square", 0.05); },
     win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.25, "triangle", 0.12)),
   };
-  function syncSound() { for (const b of [$("btn-sound"), $("btn-sound2")]) b.textContent = muted ? "🔇" : "🔊"; }
-  for (const b of [$("btn-sound"), $("btn-sound2")]) b.addEventListener("click", () => { muted = !muted; localStorage.setItem("ecosim-muted", muted ? "1" : "0"); syncSound(); sfx.tap(); });
+  function syncSound() { for (const b of [$("btn-sound"), $("btn-sound2"), $("btn-sound3")]) b.textContent = muted ? "🔇" : "🔊"; }
+  for (const b of [$("btn-sound"), $("btn-sound2"), $("btn-sound3")]) b.addEventListener("click", () => { muted = !muted; localStorage.setItem("ecosim-muted", muted ? "1" : "0"); syncSound(); sfx.tap(); });
   syncSound();
-  $("btn-full").addEventListener("click", () => {
+  function toggleFull() {
     const d = document;
     if (!d.fullscreenElement) (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen)?.call(d.documentElement);
     else (d.exitFullscreen || d.webkitExitFullscreen)?.call(d);
-  });
+  }
+  $("btn-full").addEventListener("click", toggleFull);
+  $("btn-full2").addEventListener("click", toggleFull);
 
   // ───────── 상태 ─────────
   let st = C.newState();
@@ -316,7 +318,7 @@
     if (qRight === qs.length) sfx.win();
   });
   $("btn-retry").addEventListener("click", () => { sfx.tap(); $("finish").hidden = true; startGame(); });
-  $("btn-home").addEventListener("click", () => { sfx.tap(); $("finish").hidden = true; goHome(); });
+  $("btn-home").addEventListener("click", () => { sfx.tap(); $("finish").hidden = true; goTitle(); });
 
   // ───────── 시작/처음으로 ─────────
   function startGame() {
@@ -330,6 +332,25 @@
     renderGauges();
     toast("📅 1년째! 아래 카드에서 할 일을 골라요");
   }
+  // 첫 화면
+  function goTitle() {
+    for (const id of ["result", "quiz", "finish", "decide", "news", "report", "screen-home", "guide"]) $(id).hidden = true;
+    document.querySelector(".back-btn")?.remove();
+    $("screen-title").hidden = false;
+  }
+  function enter() { sfx.good(); $("guide").hidden = true; $("screen-title").hidden = true; goHome(); }
+  $("btn-enter").addEventListener("click", enter);
+  $("btn-enter2").addEventListener("click", enter);
+  $("btn-guide").addEventListener("click", () => { sfx.tap(); $("guide").hidden = false; });
+  $("btn-guide-close").addEventListener("click", () => { sfx.tap(); $("guide").hidden = true; });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const demo = C.newState();
+    for (const id of ["ski", "cable", "rail", "road", "town", "ecocity", "corridor", "river", "rest"]) demo.built[id] = 1;
+    demo.v = { eco: 80, life: 80, nature: 90 };
+    const big = World.snapshot(4, { state: demo, bubbles: false });
+    big.toBlob((b) => { if (b) $("title-bg").src = URL.createObjectURL(b); });
+  }));
+
   function goHome() {
     for (const id of ["result", "quiz", "finish", "decide", "news"]) $(id).hidden = true;
     document.querySelector(".back-btn")?.remove();
@@ -337,6 +358,7 @@
     $("best-score").textContent = best ? `최고 기록 ${"⭐".repeat(best)}` : "";
     $("screen-home").hidden = false;
   }
+  $("btn-back-title").addEventListener("click", () => { sfx.tap(); goTitle(); });
   $("btn-start").addEventListener("click", () => {
     playerName = $("player-name").value.trim();
     localStorage.setItem("ecosim-name", playerName);
@@ -348,7 +370,7 @@
   let quitArm = 0;
   $("btn-quit").addEventListener("click", () => {
     const now = Date.now();
-    if (now - quitArm < 2500) { sfx.tap(); goHome(); quitArm = 0; }
+    if (now - quitArm < 2500) { sfx.tap(); goTitle(); quitArm = 0; }
     else { quitArm = now; toast("🏠 한 번 더 누르면 처음으로 가요"); }
   });
 
@@ -375,7 +397,7 @@
   // 시작
   renderGauges();
   renderCards();
-  goHome();
+  goTitle();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !location.hostname.includes("claudeusercontent")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
