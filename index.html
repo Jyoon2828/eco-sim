@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f7d5b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="우리 마을 10년 계획" />
+  <meta name="description" content="초등 4학년 사회 2학기 3단원 환경의 이용과 개발에 따른 영향 시뮬레이션" />
+  <title>우리 마을 10년 계획 · 4학년 사회 시뮬레이션</title>
+  <meta name="claude:search" content="초등 4학년 사회 수업용 마을 개발 시뮬레이션 게임. 학생이 산·들·바다가 있는 마을의 군수가 되어 10년 동안 스키장, 도로, 간척, 생태 통로 같은 개발과 환경 보호를 하나씩 고르고, 지역 경제·생활 편리·자연환경 점수와 위에서 내려다본 픽셀아트 마을 그림과 주민 말풍선이 바뀌는 것을 봅니다. 해마다 마을 신문으로 개발의 좋은 점과 문제점을 알려 주고, 끝에 OX 마무리 문제가 나옵니다." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/jua.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- 상단 -->
+    <header class="hud" id="hud">
+      <button class="icon-btn" id="btn-quit" aria-label="처음으로">🏠</button>
+      <div class="year" id="year"><span>📅</span><b id="year-num">1</b><small>년째</small></div>
+      <div class="gauges" id="gauges"></div>
+      <button class="icon-btn" id="btn-sound2" aria-label="소리 켜기/끄기">🔊</button>
+    </header>
+
+    <!-- 마을 그림 -->
+    <div class="stage" id="stage">
+      <canvas id="world" aria-label="마을 모습"></canvas>
+      <div class="region-labels" id="region-labels"></div>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+
+    <!-- 선택 카드 -->
+    <nav class="tray" id="tray">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="cards" id="cards"></div>
+    </nav>
+  </div>
+
+  <!-- 시작 화면 -->
+  <section class="overlay start" id="screen-home">
+    <div class="home-top">
+      <button class="icon-btn" id="btn-sound" aria-label="소리 켜기/끄기">🔊</button>
+      <button class="icon-btn" id="btn-full" aria-label="전체 화면">⛶</button>
+    </div>
+    <div class="panel home-panel">
+      <h1>우리 마을 10년 계획</h1>
+      <p class="subtitle">4학년 사회 · 환경의 이용과 개발에 따른 영향</p>
+      <p class="story">나는 <b>산·들·바다</b>가 있는 마을의 군수!<br>
+        10년 동안 해마다 <b>한 가지</b>를 결정해요.<br>
+        개발하면 살림과 생활이 좋아지지만 자연이 아플 수 있어요.</p>
+      <div class="goal-row" id="goal-row"></div>
+      <p class="goal-text">세 점수를 모두 <b>60점 이상</b>으로 만들면 <b>조화로운 마을</b>!</p>
+      <label class="name-field">
+        <span>군수 이름</span>
+        <input id="player-name" type="text" maxlength="10" placeholder="이름을 쓰세요" autocomplete="off" enterkeyhint="done" />
+      </label>
+      <button class="big-btn primary" id="btn-start">🏛️ 군수 시작!</button>
+      <p class="best" id="best-score"></p>
+    </div>
+  </section>
+
+  <!-- 결정 창 -->
+  <section class="overlay dim" id="decide" hidden>
+    <div class="panel decide-panel">
+      <div class="decide-head">
+        <div class="decide-emoji" id="decide-emoji"></div>
+        <div>
+          <div class="decide-tag" id="decide-tag"></div>
+          <div class="decide-name" id="decide-name"></div>
+        </div>
+      </div>
+      <p class="decide-q">주민들의 의견을 들어 보세요.</p>
+      <div class="opinions">
+        <div class="op pro"><div class="op-who">🙋 좋은 점</div><p id="decide-pro"></p></div>
+        <div class="op con"><div class="op-who">🙅 걱정되는 점</div><p id="decide-con"></p></div>
+      </div>
+      <div class="decide-btns">
+        <button class="big-btn" id="btn-cancel">↩ 다시 생각</button>
+        <button class="big-btn primary" id="btn-confirm">✅ 결정!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마을 신문 -->
+  <section class="overlay dim" id="news" hidden>
+    <div class="panel news-panel">
+      <div class="news-mast"><span>📰 우리 마을 신문</span><b id="news-year"></b></div>
+      <div class="news-built">
+        <div class="news-emoji" id="news-emoji"></div>
+        <p id="news-done"></p>
+      </div>
+      <div class="chips" id="news-fx"></div>
+      <div class="news-event" id="news-event" hidden>
+        <div class="ev-head" id="ev-head"></div>
+        <p class="ev-text" id="ev-text"></p>
+        <p class="ev-why" id="ev-why"></p>
+        <div class="chips" id="ev-fx"></div>
+      </div>
+      <ul class="news-ongoing" id="news-ongoing" hidden></ul>
+      <button class="big-btn primary" id="btn-next">다음 해로 ▶</button>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="overlay dim" id="result" hidden>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="panel result-panel">
+      <div class="result-title">🏛️ 10년 계획 끝!</div>
+      <div class="result-name" id="result-name"></div>
+      <div class="stars" id="result-stars" aria-label="별점"></div>
+      <div class="result-msg" id="result-msg"></div>
+      <div class="result-gauges" id="result-gauges"></div>
+      <div class="result-btns">
+        <button class="big-btn primary" id="btn-quiz">✏️ 마무리 문제 풀기</button>
+        <button class="big-btn" id="btn-view">👀 마을 보기</button>
+        <button class="big-btn" id="btn-report">📄 보고서 받기</button>
+      </div>
+      <div class="log-title">📜 내가 내린 결정</div>
+      <div class="log" id="result-log"></div>
+    </div>
+  </section>
+
+  <!-- 마무리 문제 -->
+  <section class="overlay dim" id="quiz" hidden>
+    <div class="panel quiz-panel">
+      <div class="quiz-top"><span>✏️ 마무리 문제</span><b id="quiz-count"></b></div>
+      <div class="quiz-text" id="quiz-text"></div>
+      <div class="ox" id="ox">
+        <button class="ox-btn o" data-v="1" aria-label="맞아요">⭕</button>
+        <button class="ox-btn x" data-v="0" aria-label="틀려요">❌</button>
+      </div>
+      <div class="feedback" id="quiz-fb" hidden>
+        <div class="fb-head" id="quiz-fb-head"></div>
+        <p id="quiz-fb-why"></p>
+        <button class="big-btn primary" id="btn-quiz-next">다음 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마무리 -->
+  <section class="overlay dim" id="finish" hidden>
+    <div class="panel finish-panel">
+      <div class="result-title" id="finish-title"></div>
+      <div class="remember">
+        <div class="rem-head">📌 꼭 기억해요</div>
+        <p>사람들은 필요에 따라 환경을 <b>이용하고 개발</b>해요. 달라진 환경은 사람들에게 <b>좋은 영향과 나쁜 영향</b>을 함께 끼쳐요.</p>
+        <p>그래서 <b>생태 통로</b>, <b>생태 하천</b>, <b>자연 휴식년제</b>처럼 인간과 환경이 <b>조화</b>를 이루려는 노력을 해요.</p>
+      </div>
+      <div class="result-btns">
+        <button class="big-btn" id="btn-report2">📄 보고서 받기</button>
+        <button class="big-btn primary" id="btn-retry">🔁 다시 하기</button>
+        <button class="big-btn" id="btn-home">🏠 처음으로</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 보고서 미리보기 -->
+  <section class="overlay dim" id="report" hidden>
+    <div class="panel report-panel">
+      <div class="report-top">
+        <b>📄 우리 마을 보고서</b>
+        <span id="report-msg">만드는 중…</span>
+      </div>
+      <div class="report-scroll"><img id="report-img" alt="우리 마을 10년 계획 보고서" /></div>
+      <p class="report-tip">저장이 안 되면 보고서 그림을 <b>길게 눌러</b> ‘이미지 저장’을 고르세요.</p>
+      <div class="result-btns">
+        <button class="big-btn primary" id="btn-save">💾 내 기기에 저장</button>
+        <button class="big-btn" id="btn-report-close">닫기</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/sim.js"></script>
+</body>
+</html>
