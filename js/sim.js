@@ -244,7 +244,7 @@
     $("btn-save").disabled = true;
     $("report-img").removeAttribute("src");
     await new Promise((r) => setTimeout(r, 50));
-    const cv = await Report.make(st, { name: playerName, quiz: quizDone });
+    const cv = await Report.make(st, { name: playerName, quiz: quizDone, thought });
     reportBlob = await new Promise((r) => cv.toBlob(r, "image/png"));
     if (reportUrl) URL.revokeObjectURL(reportUrl);
     reportUrl = URL.createObjectURL(reportBlob);
@@ -256,8 +256,33 @@
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
     return `my-village-report-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.png`; // 한글 파일 이름은 일부 브라우저에서 깨져서 영문으로
   }
-  $("btn-report").addEventListener("click", openReport);
-  $("btn-report2").addEventListener("click", openReport);
+  // 나의 생각 쓰기 → 보고서
+  let thought = "";
+  function openThink() {
+    sfx.tap();
+    $("think-text").value = thought;
+    updateThinkCount();
+    $("think").hidden = false;
+  }
+  function updateThinkCount() { $("think-count").textContent = `${$("think-text").value.length} / 200`; }
+  $("think-text").addEventListener("input", updateThinkCount);
+  $("think-chips").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip-btn"); if (!b) return;
+    const ta = $("think-text"), add = b.textContent;
+    const v = ta.value, sep = v && !/\s$/.test(v) ? " " : "";
+    ta.value = (v + sep + add).slice(0, 200);
+    updateThinkCount(); ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  });
+  $("btn-think-close").addEventListener("click", () => { sfx.tap(); thought = $("think-text").value.trim(); $("think").hidden = true; });
+  $("btn-think-done").addEventListener("click", () => {
+    thought = $("think-text").value.trim();
+    $("think-text").blur();
+    $("think").hidden = true;
+    openReport();
+  });
+  $("btn-report").addEventListener("click", openThink);
+  $("btn-report2").addEventListener("click", openThink);
   $("btn-report-close").addEventListener("click", () => { sfx.tap(); $("report").hidden = true; });
   $("btn-save").addEventListener("click", async () => {
     if (!reportBlob) return;
@@ -324,9 +349,10 @@
   function startGame() {
     st = C.newState();
     quizDone = null;
+    thought = "";
     World.reset();
     busy = false;
-    for (const id of ["result", "quiz", "finish", "decide", "news", "screen-home", "report"]) $(id).hidden = true;
+    for (const id of ["result", "quiz", "finish", "decide", "news", "screen-home", "report", "think"]) $(id).hidden = true;
     document.querySelector(".back-btn")?.remove();
     setRegion("mountain");
     renderGauges();
@@ -334,7 +360,7 @@
   }
   // 첫 화면
   function goTitle() {
-    for (const id of ["result", "quiz", "finish", "decide", "news", "report", "screen-home", "guide"]) $(id).hidden = true;
+    for (const id of ["result", "quiz", "finish", "decide", "news", "report", "screen-home", "guide", "think"]) $(id).hidden = true;
     document.querySelector(".back-btn")?.remove();
     $("screen-title").hidden = false;
   }
@@ -352,7 +378,7 @@
   }));
 
   function goHome() {
-    for (const id of ["result", "quiz", "finish", "decide", "news"]) $(id).hidden = true;
+    for (const id of ["result", "quiz", "finish", "decide", "news", "think"]) $(id).hidden = true;
     document.querySelector(".back-btn")?.remove();
     const best = +(localStorage.getItem("ecosim-best") || 0);
     $("best-score").textContent = best ? `최고 기록 ${"⭐".repeat(best)}` : "";

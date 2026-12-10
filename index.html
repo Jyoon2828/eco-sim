@@ -198,6 +198,29 @@
     </div>
   </section>
 
+  <!-- 나의 생각 쓰기 -->
+  <section class="overlay dim think-overlay" id="think" hidden>
+    <div class="panel think-panel">
+      <div class="think-title">💭 나의 생각</div>
+      <p class="think-q">내가 군수라면 다음에는 어떻게 할까요? 그렇게 생각한 까닭도 써 보세요.</p>
+      <textarea id="think-text" maxlength="200" rows="4" placeholder="예) 나라면 갯벌을 간척하지 않고 생태 하천을 먼저 가꿀 거예요. 왜냐하면…"></textarea>
+      <div class="think-row">
+        <div class="think-chips" id="think-chips">
+          <button type="button" class="chip-btn">나라면 </button>
+          <button type="button" class="chip-btn">왜냐하면 </button>
+          <button type="button" class="chip-btn">그리고 </button>
+          <button type="button" class="chip-btn">자연을 지키려고 </button>
+        </div>
+        <span class="think-count" id="think-count">0 / 200</span>
+      </div>
+      <div class="result-btns">
+        <button class="big-btn" id="btn-think-close">↩ 돌아가기</button>
+        <button class="big-btn primary" id="btn-think-done">📄 보고서 만들기</button>
+      </div>
+      <p class="think-tip">비워 두면 보고서에 빈 줄이 생겨요. 인쇄해서 손으로 써도 돼요.</p>
+    </div>
+  </section>
+
   <!-- 보고서 미리보기 -->
   <section class="overlay dim" id="report" hidden>
     <div class="panel report-panel">

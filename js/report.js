@@ -22,11 +22,27 @@
     if (line) { c.fillText(line, x, y); y += lh; }
     return y;
   }
+  function splitLines(c, s, maxW, px) {
+    c.font = F(px); const out = [];
+    for (const para of s.split(/\n+/)) {
+      let line = "";
+      for (const ch of [...para]) {
+        if (c.measureText(line + ch).width > maxW && line) {
+          // 낱말 중간에서 끊기지 않게 마지막 띄어쓰기에서 나누기
+          const sp = line.lastIndexOf(" ");
+          if (sp > line.length * 0.5) { out.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; }
+          else { out.push(line); line = ch.trim() ? ch : ""; }
+        } else line += ch;
+      }
+      if (line.trim()) out.push(line);
+    }
+    return out.slice(0, 8);
+  }
   function today() { const d = new Date(); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; }
 
   async function make(st, opts) {
     try { await document.fonts.load(F(40)); } catch {}
-    const W = 1240, M = 60, H = 2900;
+    const W = 1240, M = 60, H = 3300;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const c = cv.getContext("2d");
     c.fillStyle = "#ffffff"; c.fillRect(0, 0, W, H);
@@ -138,10 +154,14 @@
     wrap(c, "환경을 이용하고 개발하면 좋은 영향과 나쁜 영향이 함께 생겨요. 생태 통로, 생태 하천, 자연 휴식년제처럼 인간과 환경이 조화를 이루려는 노력이 필요해요.", M + 24, y + 82, W - M * 2 - 48, 22, 32);
     y += 196;
     text(c, "💭 나의 생각: 내가 군수라면 다음에는 어떻게 할까요?", M, y, 26);
+    // 학생이 앱에서 쓴 생각이 있으면 줄 위에 써 넣고, 없으면 손으로 쓰도록 빈 줄
+    const lines = splitLines(c, opts.thought || "", W - M * 2 - 16, 24);
+    const nLines = Math.max(3, lines.length);
     c.strokeStyle = "#b9c3cc"; c.lineWidth = 2; c.setLineDash([6, 8]);
-    for (let i = 1; i <= 3; i++) { c.beginPath(); c.moveTo(M, y + i * 50); c.lineTo(W - M, y + i * 50); c.stroke(); }
+    for (let i = 1; i <= nLines; i++) { c.beginPath(); c.moveTo(M, y + i * 50); c.lineTo(W - M, y + i * 50); c.stroke(); }
     c.setLineDash([]);
-    y += 190;
+    lines.forEach((ln, i) => text(c, ln, M + 8, y + (i + 1) * 50 - 12, 24, "#1d3f8f"));
+    y += nLines * 50 + 40;
 
     // 남는 아래쪽 잘라내기
     const out = document.createElement("canvas"); out.width = W; out.height = Math.min(H, y);
