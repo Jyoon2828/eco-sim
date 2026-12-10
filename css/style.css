@@ -452,9 +452,7 @@ h1 { font-size: clamp(36px, 7.4vmin, 72px); margin: 0; font-weight: 400; color: 
 
 /* 첫 화면 */
 .title-screen { position: fixed; inset: 0; z-index: 22; overflow: hidden; background: #6cbf4a; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--safe-t) + clamp(40px, 8vmin, 90px)) var(--gap) calc(var(--safe-b) + clamp(28px, 6vmin, 70px)); }
-.title-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; image-rendering: pixelated; animation: titlePan 26s ease-in-out infinite alternate; }
-@keyframes titlePan { from { transform: scale(1.06) translateX(-1.5%); } to { transform: scale(1.06) translateX(1.5%); } }
-@media (prefers-reduced-motion: reduce) { .title-bg { animation: none; } }
+.title-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; image-rendering: pixelated; }
 .title-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,40,30,.35), rgba(0,0,0,0) 35%, rgba(0,0,0,0) 65%, rgba(20,40,30,.45)); pointer-events: none; }
 .title-sign {
   position: relative;
@@ -491,3 +489,17 @@ h1 { font-size: clamp(36px, 7.4vmin, 72px); margin: 0; font-weight: 400; color: 
 .guide-tip { margin: 0; text-align: center; color: var(--muted); font-size: clamp(14px, 2.2vmin, 18px); }
 @media (orientation: portrait) { .guide-steps { grid-template-columns: 1fr; } }
 .link-btn { color: var(--muted); font-size: clamp(15px, 2.3vmin, 19px); padding: 8px 14px; text-decoration: underline; }
+
+/* ── 나의 생각 쓰기 ── */
+.think-overlay { align-items: flex-start; }
+.think-panel { width: min(100%, 760px); margin-top: clamp(8px, 4vh, 60px); text-align: left; display: flex; flex-direction: column; gap: 12px; }
+.think-title { font-size: clamp(26px, 4vmin, 38px); color: var(--primary); }
+.think-q { margin: 0; font-size: clamp(18px, 2.8vmin, 24px); line-height: 1.5; }
+#think-text { width: 100%; box-sizing: border-box; font-family: inherit; font-size: clamp(19px, 2.9vmin, 25px); line-height: 1.6; padding: 14px 16px; border: 3px solid #cfd8df; border-radius: 16px; resize: none; background: #fffdf6; -webkit-user-select: text; user-select: text; min-height: 150px; }
+#think-text:focus { outline: none; border-color: var(--primary); }
+.think-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.think-chips { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+.chip-btn { font-family: inherit; font-size: clamp(16px, 2.4vmin, 20px); min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid #b9d7c6; background: #eef8f2; color: #1f5f43; cursor: pointer; }
+.chip-btn:active { transform: scale(.96); }
+.think-count { color: #6b7785; font-size: 16px; }
+.think-tip { margin: 0; color: #6b7785; font-size: clamp(14px, 2.1vmin, 17px); text-align: center; }
